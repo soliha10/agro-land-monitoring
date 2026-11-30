@@ -181,6 +181,8 @@ export const en: Record<keyof typeof ru, string> = {
   "map.sat2025": "Satellite 2025",
   "map.noImage": "No image",
   "map.layers": "Layers",
+  "map.relief": "3D relief",
+  "map.flat": "2D",
   "map.orthos": "Drone orthophotos",
   "map.parcels": "Parcel boundaries",
   "map.canals": "Canals and collectors",
@@ -190,7 +192,7 @@ export const en: Record<keyof typeof ru, string> = {
   "map.th.category": "Categories",
   "map.th.mismatch": "Records",
   "map.th.mismatchHint": "Orange marks the parcels where the cover in the 2026 image does not match the crop in the farm record.",
-  "map.disclaimer": "Images, boundaries and parcel numbers are synthetic. Base map outside the massif: OpenFreeMap / OpenStreetMap.",
+  "map.disclaimer": "Images, boundaries and parcel numbers are synthetic. Outside the massif: real Sentinel-2 cloudless imagery (EOX), AWS Terrain Tiles relief, OpenFreeMap / OpenStreetMap labels.",
 
   "parcel.card": "Parcel card",
   "parcel.sat2026": "Satellite, 2026",

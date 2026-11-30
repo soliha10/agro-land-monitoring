@@ -1,6 +1,7 @@
 /**
- * Territory map (MapLibre): OpenFreeMap basemap around the demo area, the synthetic satellite epochs,
- * published drone orthophotos, parcels, canals, AI signals and the live drone of the active mission.
+ * Territory map (MapLibre): real Sentinel-2 cloudless imagery around the demo area (OpenFreeMap labels),
+ * the synthetic satellite epochs of the massif, published drone orthophotos, parcels, canals, AI signals and
+ * the live drone of the active mission. With `relief` the map is pitched over real relief (AWS Terrain Tiles).
  */
 import maplibregl, { type GeoJSONSource, type ImageSource, type StyleSpecification } from "maplibre-gl";
 import "maplibre-gl/dist/maplibre-gl.css";
@@ -16,6 +17,34 @@ import { FOOTPRINT } from "@/sim/plan";
 import { useApp, type Mission } from "@/store/app";
 
 const STYLE_URL = "https://tiles.openfreemap.org/styles/dark";
+const SATELLITE = {
+  type: "raster" as const,
+  tiles: ["https://tiles.maps.eox.at/wmts/1.0.0/s2cloudless-2020_3857/default/g/{z}/{y}/{x}.jpg"],
+  tileSize: 256,
+  maxzoom: 14,
+  attribution: "Sentinel-2 cloudless 2020 by EOX (contains modified Copernicus Sentinel data 2020)",
+};
+const DEM = {
+  type: "raster-dem" as const,
+  tiles: ["https://s3.amazonaws.com/elevation-tiles-prod/terrarium/{z}/{x}/{y}.png"],
+  tileSize: 256,
+  maxzoom: 14,
+  encoding: "terrarium" as const,
+  attribution: "Terrain Tiles: Mapzen, AWS Open Data",
+};
+const CAMERA_3D = { pitch: 55, bearing: -18 };
+
+/** Elevation and hillshade, added on first use and toggled afterwards. */
+function setRelief(map: maplibregl.Map, on: boolean) {
+  if (on && !map.getSource("dem")) {
+    map.addSource("dem", DEM);
+    map.addSource("dem-shade", DEM);
+    map.addLayer({ id: "shade", type: "hillshade", source: "dem-shade", paint: { "hillshade-exaggeration": 0.3, "hillshade-shadow-color": "#0b1020" } }, map.getStyle().layers.find((l) => l.type === "symbol")?.id);
+  }
+  if (map.getLayer("shade")) map.setLayoutProperty("shade", "visibility", on ? "visible" : "none");
+  map.setTerrain(on ? { source: "dem", exaggeration: 2 } : null);
+}
+
 const BLANK =
   "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNkYAAAAAYAAjCB0C8AAAAASUVORK5CYII=";
 
@@ -47,6 +76,8 @@ export interface TerritoryMapProps {
   missionId?: string | null;
   focus?: Rect | null;
   interactive?: boolean;
+  /** Pitched view over real relief. */
+  relief?: boolean;
   onReady?: (map: maplibregl.Map) => void;
   className?: string;
 }
@@ -137,11 +168,23 @@ function pathGeo(m: Mission | undefined) {
 }
 
 function setImage(map: maplibregl.Map, id: string, url: string, coordinates: ReturnType<typeof rectCorners>) {
-  try {
-    (map.getSource(id) as ImageSource | undefined)?.updateImage({ url, coordinates });
-  } catch {
-    /* the map was removed while the image was rendering */
-  }
+  const src = map.getSource(id) as ImageSource | undefined;
+  if (!src) return;
+  const apply = () => {
+    try {
+      src.updateImage({ url, coordinates });
+    } catch {
+      /* the map was removed while the image was rendering */
+    }
+  };
+  // replacing the placeholder while it is still loading aborts it (and logs an AbortError)
+  if (src.loaded()) return apply();
+  const onData = (e: maplibregl.MapSourceDataEvent) => {
+    if (e.sourceId !== id || !src.loaded()) return;
+    map.off("sourcedata", onData);
+    apply();
+  };
+  map.on("sourcedata", onData);
 }
 
 const DRONE_SVG = `<svg viewBox="0 0 40 40" width="34" height="34"><g fill="none" stroke="#0b1020" stroke-width="5"><path d="M10 10L30 30M30 10L10 30"/></g><g fill="none" stroke="#f8fafc" stroke-width="2.6"><path d="M10 10L30 30M30 10L10 30"/></g><g fill="#22c55e" stroke="#0b1020" stroke-width="1.5"><circle cx="9" cy="9" r="5"/><circle cx="31" cy="9" r="5"/><circle cx="9" cy="31" r="5"/><circle cx="31" cy="31" r="5"/></g><rect x="15" y="14" width="10" height="12" rx="3" fill="#f8fafc" stroke="#0b1020" stroke-width="1.5"/><path d="M20 4l3 5h-6z" fill="#facc15"/></svg>`;
@@ -177,12 +220,20 @@ export function TerritoryMap(props: TerritoryMapProps) {
         attributionControl: { compact: true },
         interactive: props.interactive !== false,
         maxZoom: 20,
+        maxPitch: 70,
       });
       mapRef.current = map;
-      if (props.interactive !== false) map.addControl(new maplibregl.NavigationControl({ showCompass: false }), "bottom-right");
+      if (props.interactive !== false) map.addControl(new maplibregl.NavigationControl({ visualizePitch: true }), "bottom-right");
       if (props.interactive !== false) map.addControl(new maplibregl.ScaleControl({ unit: "metric" }), "bottom-left");
       map.on("load", () => {
         if (disposed) return;
+        // real imagery under everything we draw (and under the basemap labels)
+        map.addSource("real-sat", SATELLITE);
+        map.addLayer({ id: "real-sat", type: "raster", source: "real-sat", paint: { "raster-brightness-max": 0.9, "raster-fade-duration": 200 } }, map.getStyle().layers.find((l) => l.type === "symbol")?.id);
+        if (propsRef.current.relief) {
+          setRelief(map, true);
+          if (!propsRef.current.focus) map.easeTo({ ...CAMERA_3D, duration: 0 });
+        }
         const corners = rectCorners({ x0: 0, y0: 0, x1: 3200, y1: 2400 });
         for (const e of [2025, 2026] as const) {
           map.addSource(`sat-${e}`, { type: "image", url: BLANK, coordinates: corners });
@@ -336,11 +387,24 @@ export function TerritoryMap(props: TerritoryMapProps) {
     }
   }, [mission, ready]);
 
+  const relief = !!props.relief;
+  const reliefShown = useRef(relief);
+  useEffect(() => {
+    const map = mapRef.current;
+    if (!map || !loaded.current || reliefShown.current === relief) return;
+    reliefShown.current = relief;
+    setRelief(map, relief);
+    map.easeTo({ ...(relief ? CAMERA_3D : { pitch: 0, bearing: 0 }), duration: 900 });
+  }, [relief, ready]);
+
   useEffect(() => {
     const map = mapRef.current;
     if (!map || !props.focus) return;
     const f = props.focus;
-    const go = () => map.fitBounds([toLngLat([f.x0, f.y0]), toLngLat([f.x1, f.y1])], { padding: 60, duration: 900, maxZoom: 17.2 });
+    const go = () => {
+      const cam = map.cameraForBounds([toLngLat([f.x0, f.y0]), toLngLat([f.x1, f.y1])], { padding: 60, maxZoom: 17.2 });
+      if (cam) map.easeTo({ ...cam, ...(propsRef.current.relief ? CAMERA_3D : { pitch: 0, bearing: 0 }), duration: 900 });
+    };
     if (loaded.current) go();
     else map.once("load", go);
     // eslint-disable-next-line react-hooks/exhaustive-deps

@@ -181,6 +181,8 @@ export const uz: Record<keyof typeof ru, string> = {
   "map.sat2025": "Sun'iy yo'ldosh 2025",
   "map.noImage": "Suratsiz",
   "map.layers": "Qatlamlar",
+  "map.relief": "3D relyef",
+  "map.flat": "2D",
   "map.orthos": "PUA ortofotoplanlari",
   "map.parcels": "Uchastka chegaralari",
   "map.canals": "Kanallar va kollektorlar",
@@ -190,7 +192,7 @@ export const uz: Record<keyof typeof ru, string> = {
   "map.th.category": "Toifalar",
   "map.th.mismatch": "Hisob",
   "map.th.mismatchHint": "To'q sariq rangda 2026 yilgi suratdagi qoplama xo'jalik hisobidagi ekinga mos kelmaydigan uchastkalar ajratilgan.",
-  "map.disclaimer": "Suratlar, chegaralar va uchastka raqamlari sintetik. Massivdan tashqaridagi taglik: OpenFreeMap / OpenStreetMap.",
+  "map.disclaimer": "Suratlar, chegaralar va uchastka raqamlari sintetik. Massivdan tashqarida haqiqiy Sentinel-2 cloudless (EOX) suratlari, AWS Terrain Tiles relyefi, OpenFreeMap / OpenStreetMap yozuvlari.",
 
   "parcel.card": "Uchastka kartochkasi",
   "parcel.sat2026": "Sun'iy yo'ldosh, 2026",

@@ -91,7 +91,7 @@ export function Overview() {
       <div className="grid grid-cols-1 gap-5 xl:grid-cols-3">
         <Card title={t("overview.map")} className="overflow-hidden xl:col-span-2">
           <div className="h-[420px]">
-            <TerritoryMap epoch={2026} thematic="none" showSignals showCanals showOrthos missionId={active?.id ?? null} onSelectSignal={(id) => nav(`/signals?id=${id}`)} />
+            <TerritoryMap epoch={2026} relief thematic="none" showSignals showCanals showOrthos missionId={active?.id ?? null} onSelectSignal={(id) => nav(`/signals?id=${id}`)} />
           </div>
         </Card>
         <Card title={t("overview.byType")}>

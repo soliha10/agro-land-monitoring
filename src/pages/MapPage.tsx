@@ -22,6 +22,7 @@ export function MapPage() {
   const [params, setParams] = useSearchParams();
   const [base, setBase] = useState<Base>("2026");
   const [thematic, setThematic] = useState<Thematic>("none");
+  const [relief, setRelief] = useState(true);
   const [layers, setLayers] = useState({ orthos: true, parcels: true, canals: true, signals: true });
   const missions = useApp((s) => s.missions);
   const active = activeMission(missions);
@@ -39,6 +40,7 @@ export function MapPage() {
     <div className="relative h-full">
       <TerritoryMap
         epoch={base === "none" ? "none" : (Number(base) as Epoch)}
+        relief={relief}
         showOrthos={layers.orthos}
         showParcels={layers.parcels}
         showCanals={layers.canals}
@@ -70,6 +72,9 @@ export function MapPage() {
               { value: "none", label: t("map.noImage") },
             ]}
           />
+          <div className="mt-2">
+            <Segmented value={relief ? "3d" : "2d"} onChange={(v) => setRelief(v === "3d")} options={[{ value: "3d", label: t("map.relief") }, { value: "2d", label: t("map.flat") }]} />
+          </div>
           <div className="mb-1.5 mt-3 text-[11px] font-semibold uppercase tracking-wide text-muted">{t("map.layers")}</div>
           {(
             [

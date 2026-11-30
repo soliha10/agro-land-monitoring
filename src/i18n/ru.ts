@@ -179,6 +179,8 @@ export const ru = {
   "map.sat2025": "Спутник 2025",
   "map.noImage": "Без снимка",
   "map.layers": "Слои",
+  "map.relief": "3D-рельеф",
+  "map.flat": "2D",
   "map.orthos": "Ортофотопланы БПЛА",
   "map.parcels": "Границы участков",
   "map.canals": "Каналы и коллекторы",
@@ -188,7 +190,7 @@ export const ru = {
   "map.th.category": "Категории",
   "map.th.mismatch": "Учёт",
   "map.th.mismatchHint": "Оранжевым выделены участки, где покрытие на снимке 2026 года не совпадает с культурой в учётных данных хозяйства.",
-  "map.disclaimer": "Снимки, границы и номера участков синтетические. Подложка вне массива: OpenFreeMap / OpenStreetMap.",
+  "map.disclaimer": "Снимки, границы и номера участков синтетические. Вне массива реальные снимки Sentinel-2 cloudless (EOX), рельеф AWS Terrain Tiles, подписи OpenFreeMap / OpenStreetMap.",
 
   "parcel.card": "Карточка участка",
   "parcel.sat2026": "Спутник, 2026",
