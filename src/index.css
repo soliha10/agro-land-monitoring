@@ -1,0 +1,87 @@
+@import "tailwindcss";
+
+/* Dark GIS theme with a field-green accent; orange (#ff9f43) marks AI output. */
+@theme {
+  --font-sans: "Inter", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+
+  --color-background: #0a0f0d;
+  --color-surface: #0f1613;
+  --color-surface-2: #141d19;
+  --color-surface-3: #1b2722;
+  --color-border: #22302a;
+  --color-border-strong: #2f4038;
+  --color-foreground: #e6efe9;
+  --color-muted: #8ea69a;
+  --color-subtle: #5f7469;
+
+  --color-primary: #22a861;
+  --color-primary-hover: #1c9454;
+  --color-primary-foreground: #ffffff;
+  --color-primary-soft: rgb(34 168 97 / 0.15);
+  --color-ai: #ff9f43;
+
+  --color-danger: #ef4444;
+  --color-danger-soft: rgb(239 68 68 / 0.12);
+  --color-warning: #f59e0b;
+  --color-warning-soft: rgb(245 158 11 / 0.12);
+  --color-info: #38bdf8;
+  --color-info-soft: rgb(56 189 248 / 0.12);
+}
+
+@layer base {
+  html,
+  body,
+  #root {
+    height: 100%;
+  }
+  body {
+    @apply bg-background text-foreground font-sans antialiased;
+  }
+  * {
+    @apply border-border;
+  }
+  ::-webkit-scrollbar {
+    width: 10px;
+    height: 10px;
+  }
+  ::-webkit-scrollbar-thumb {
+    background: var(--color-border-strong);
+    border-radius: 999px;
+    border: 2px solid var(--color-background);
+  }
+}
+
+.maplibregl-ctrl-group {
+  background: var(--color-surface-2) !important;
+  border: 1px solid var(--color-border-strong);
+}
+.maplibregl-ctrl-group button + button {
+  border-top-color: var(--color-border-strong) !important;
+}
+.maplibregl-ctrl-group button .maplibregl-ctrl-icon {
+  filter: invert(1);
+}
+.maplibregl-ctrl-scale {
+  background: rgb(15 22 19 / 0.8) !important;
+  color: var(--color-foreground) !important;
+  border-color: var(--color-muted) !important;
+}
+.maplibregl-ctrl-attrib {
+  background: rgb(15 22 19 / 0.7) !important;
+  color: var(--color-muted);
+}
+.maplibregl-ctrl-attrib a {
+  color: var(--color-muted);
+}
+.alm-drone {
+  filter: drop-shadow(0 6px 6px rgb(0 0 0 / 0.55));
+  transition: opacity 0.3s;
+}
+
+@media print {
+  body {
+    background: white;
+    color: black;
+  }
+}
